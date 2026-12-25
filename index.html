@@ -91,7 +91,7 @@
   <div class="card">
     <img class="logo" src="logo.svg" alt="CodeKids">
     <h1>Калькулятор доз обезболивающих препаратов</h1>
-    <p class="muted">Парацетамол и ибупрофен для детей после стоматологического лечения под общей анестезией. Только для детей от 1 года до 12 лет включительно.</p>
+    <p class="muted">Парацетамол и ибупрофен для детей после стоматологического лечения под общей анестезией. Только для детей от 1 года до 12 лет включительно и весом от 5 до 40 кг.</p>
 
     <div class="disclaimer">
       <p><b>Это справочная информация, а не индивидуальная рекомендация врача.</b></p>
@@ -102,7 +102,7 @@
     <input id="age" type="number" min="1" max="12" step="1" inputmode="numeric" placeholder="Например, 4">
 
     <label for="weight">Вес ребенка, кг</label>
-    <input id="weight" type="number" min="0" max="80" step="0.1" inputmode="decimal" placeholder="Например, 15,5">
+    <input id="weight" type="number" min="0" max="40" step="0.1" inputmode="decimal" placeholder="Например, 15,5">
 
     <label for="drug">Препарат</label>
     <select id="drug">
@@ -211,6 +211,11 @@ function calculate() {
 
   if (!weight || weight < 5) {
     resultEl.innerHTML = `<div class="result-box"><p class="danger">Укажите вес не менее 5 кг. Для детей с весом менее 5 кг расчет по этой памятке не проводится — нужен индивидуальный расчет врача.</p></div>`;
+    return;
+  }
+
+  if (weight > 40) {
+    resultEl.innerHTML = `<div class="result-box"><p class="danger">Укажите вес не более 40 кг. Для детей с весом более 40 кг расчет по этой памятке не проводится — нужен индивидуальный расчет врача.</p></div>`;
     return;
   }
 
