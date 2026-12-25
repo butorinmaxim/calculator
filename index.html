@@ -130,7 +130,7 @@
 const DRUGS = {
   paracetamol: {
     name: "Парацетамол",
-    mgPerKg: 15,
+    mgPerKg: 12.5,
     interval: "каждые 4–6 часов",
     maxDosesPerDay: 4,
     maxDailyMgPerKg: 60,
@@ -181,6 +181,11 @@ function toggleCustom() {
 
 function fmt(n, digits = 1) {
   return Number(n).toFixed(digits).replace(".", ",");
+}
+
+// До 1 знака после запятой, лишний «,0» убирается
+function fmtTrim(n, digits = 1) {
+  return Number(n).toFixed(digits).replace(".", ",").replace(/,0$/, "");
 }
 
 function calculate() {
@@ -246,10 +251,10 @@ function calculate() {
     <div class="result-box">
       <p class="muted">${drug.name}, разовая доза</p>
       <div class="big">${fmt(doseMl)} мл</div>
-      <div class="row"><span>Разовая доза в мг</span><b>${fmt(doseMg, 0)} мг</b></div>
+      <div class="row"><span>Разовая доза в мг</span><b>${fmtTrim(doseMg, 1)} мг</b></div>
       <div class="row"><span>Интервал</span><b>${drug.interval}</b></div>
       <div class="row"><span>Максимум приемов в сутки</span><b>${drug.maxDosesPerDay}</b></div>
-      <div class="row"><span>Суточный лимит</span><b>${fmt(maxDailyMg, 0)} мг ≈ ${fmt(maxDailyMl)} мл</b></div>
+      <div class="row"><span>Суточный лимит</span><b>${fmtTrim(maxDailyMg, 1)} мг ≈ ${fmt(maxDailyMl)} мл</b></div>
       <div class="row"><span>Концентрация</span><b>${fmt(mgPer5, 0)} мг/5 мл = ${fmt(mgPerMl, 0)} мг/мл</b></div>
       ${warnings}
       <p class="muted">Запишите время и дозу. Не давайте два жаропонижающих одновременно без указания врача.</p>
