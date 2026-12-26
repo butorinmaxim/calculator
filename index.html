@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Калькулятор доз обезболивающих препаратов</title>
+<style>
+  :root {
+    --bg:#0e1417;
+    --card:#2a3338;
+    --card-border:rgba(255,255,255,.20);
+    --text:#f1f6f8;
+    --muted:#b8c5cc;
+    --accent:#7CFC00;
+    --accent-ink:#1c2226;
+    --secondary:#FFA800;
+    --danger:#ff7b7b;
+    --input-bg:rgba(255,255,255,.07);
+    --input-border:rgba(255,255,255,.18);
+    --divider:rgba(255,255,255,.12);
+    --logo-h: 83px; /* 92px − 10% */
+  }
+  * { box-sizing: border-box; }
+  html, body { min-height: 100%; }
+  body {
+    margin:0;
+    min-height:100dvh;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background: radial-gradient(1200px 800px at 70% -10%, #223036 0%, #131a1e 55%, #0d1215 100%);
+  }
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: .55;
+    will-change: transform;
+  }
+  .b1 {
+    width:52vmax; height:52vmax; left:-14vmax; top:-16vmax;
+    background: radial-gradient(circle at 40% 40%, rgba(124,252,0,.55), rgba(124,252,0,0) 70%);
+    animation: float1 18s ease-in-out infinite alternate;
+  }
+  .b2 {
+    width:46vmax; height:46vmax; right:-16vmax; top:20vmax;
+    background: radial-gradient(circle at 50% 50%, rgba(255,168,0,.42), rgba(255,168,0,0) 70%);
+    animation: float2 22s ease-in-out infinite alternate;
+  }
+  .b3 {
+    width:42vmax; height:42vmax; left:18vmax; bottom:-20vmax;
+    background: radial-gradient(circle at 50% 50%, rgba(53,62,67,.95), rgba(53,62,67,0) 70%);
+    animation: float3 26s ease-in-out infinite alternate;
+  }
+  @keyframes float1 { to { transform: translate(6vmax, 4vmax) scale(1.08); } }
+  @keyframes float2 { to { transform: translate(-5vmax, -3vmax) scale(1.06); } }
+  @keyframes float3 { to { transform: translate(3vmax, -5vmax) scale(1.04); } }
+
+  main {
+    position: relative;
+    z-index: 1;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  .card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background-color: #1f272c;
+    background-image:
+      linear-gradient(160deg, rgba(255,255,255,.14), rgba(255,255,255,.04) 45%, rgba(255,255,255,.08));
+    -webkit-backdrop-filter: blur(26px) saturate(170%);
+    backdrop-filter: blur(26px) saturate(170%);
+    border: 1px solid var(--card-border);
+    border-radius: 26px;
+    padding: 18px;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.42),
+      inset 0 -1px 0 rgba(255,255,255,.06),
+      0 18px 50px rgba(0,0,0,.45),
+      0 2px 8px rgba(0,0,0,.35);
+  }
+  .card::before {
+    content:"";
+    position:absolute; inset:0;
+    z-index:-1;
+    border-radius: inherit;
+    background: linear-gradient(120deg,
+      rgba(255,255,255,.30) 0%,
+      rgba(255,255,255,0) 25%,
+      rgba(255,255,255,0) 65%,
+      rgba(255,255,255,.10) 100%);
+    opacity:.6;
+    pointer-events:none;
+  }
+
+  .logo {
+    display:block;
+    height:var(--logo-h);
+    width:auto;
+    max-width:100%;
+    margin:0 0 14px;
+    filter: drop-shadow(0 2px 6px rgba(0,0,0,.35));
+  }
+  @media (max-width: 380px) {
+    .logo { height:auto; width:100%; }
+  }
+
+  h1 { font-size:1.25rem; margin:0 0 8px; text-shadow:0 1px 2px rgba(0,0,0,.3); }
+  p { line-height:1.4; }
+  .muted { color:var(--muted); font-size:.9rem; }
+  .danger { color:var(--danger); font-weight:600; }
+
+  .warn {
+    color:var(--text);
+    background: linear-gradient(160deg, rgba(255,168,0,.18), rgba(255,168,0,.06));
+    border:1px solid rgba(255,168,0,.35);
+    border-left:3px solid var(--secondary);
+    padding:8px 10px;
+    border-radius:12px;
+    font-size:.9rem;
+    margin:8px 0;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.12);
+  }
+  .disclaimer {
+    margin:12px 0 0;
+    padding:10px 12px;
+    background: linear-gradient(160deg, rgba(255,168,0,.16), rgba(255,168,0,.05));
+    border:1px solid rgba(255,168,0,.32);
+    border-left:3px solid var(--secondary);
+    border-radius:14px;
+    font-size:.9rem;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.12);
+  }
+  .disclaimer p { margin:0 0 6px; }
+  .disclaimer p:last-child { margin-bottom:0; }
+
+  label { display:block; margin:12px 0 4px; font-weight:600; font-size:.95rem; color:#d6e1e6; }
+  input, select {
+    width:100%;
+    padding:12px;
+    border-radius:14px;
+    border:1px solid var(--input-border);
+    background: var(--input-bg);
+    color:var(--text);
+    font-size:1rem;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,.35), 0 1px 0 rgba(255,255,255,.06);
+  }
+  input[type="number"] { appearance:textfield; }
+  input::placeholder { color:#7d8a92; }
+  select option { background:#1f282d; color:#e8edf0; }
+  input:focus, select:focus, button:focus-visible {
+    outline:none;
+    border-color: rgba(124,252,0,.85);
+    box-shadow: 0 0 0 3px rgba(124,252,0,.22), inset 0 1px 2px rgba(0,0,0,.35);
+  }
+
+  button.calc {
+    position:relative;
+    isolation:isolate;
+    overflow:hidden;
+    margin-top:18px;
+    padding:14px 16px;
+    border-radius:16px;
+    border:0;
+    background: linear-gradient(180deg, #A6FF4D 0%, #7CFC00 45%, #64D400 100%);
+    color:var(--accent-ink);
+    font-weight:800;
+    font-size:1rem;
+    cursor:pointer;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.85),
+      inset 0 -2px 4px rgba(0,0,0,.22),
+      0 8px 20px rgba(124,252,0,.28),
+      0 2px 4px rgba(0,0,0,.35);
+  }
+  button.calc::after {
+    content:"";
+    position:absolute; inset:0;
+    z-index:-1;
+    background: linear-gradient(180deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 45%);
+    opacity:.5;
+    pointer-events:none;
+  }
+  button.calc:hover { filter:brightness(.96); }
+  button.calc:active {
+    transform: translateY(1px) scale(.995);
+    box-shadow: inset 0 2px 6px rgba(0,0,0,.35), 0 2px 8px rgba(124,252,0,.18);
+  }
+
+  #result { margin-top:16px; }
+  .result-box {
+    position:relative;
+    border-radius:18px;
+    padding:14px;
+    background:#151c20;
+    border:1px solid rgba(255,255,255,.14);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.10),
+      0 6px 18px rgba(0,0,0,.35);
+  }
+  .big {
+    display:inline-block;
+    font-size:1.7rem;
+    font-weight:800;
+    color:var(--accent-ink);
+    background: linear-gradient(180deg, #A6FF4D, #7CFC00 50%, #66D800);
+    padding:4px 14px;
+    border-radius:999px;
+    margin:4px 0 8px;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.85),
+      inset 0 -2px 4px rgba(0,0,0,.18),
+      0 6px 18px rgba(124,252,0,.25);
+  }
+  .row {
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    padding:6px 0;
+    border-bottom:1px dashed var(--divider);
+    color:#c7d4da;
+  }
+  .row:last-child { border-bottom:0; }
+  .row b { color:#ffffff; }
+
+  .foot { margin-top:16px; font-size:.85rem; color:var(--muted); }
+  .hidden { display:none; }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .card { background-color:#242d32; background-image:none; }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .card { background-color:#242d32; background-image:none; -webkit-backdrop-filter:none; backdrop-filter:none; }
+    .bg .blob { opacity:.25; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .blob { animation:none; }
+  }
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <span class="blob b1"></span>
+  <span class="blob b2"></span>
+  <span class="blob b3"></span>
+</div>
+
+<main>
+  <div class="card">
+    <img class="logo" src="logo.svg" alt="CodeKids">
+    <h1>Калькулятор доз обезболивающих препаратов</h1>
+    <p class="muted">Парацетамол и ибупрофен для детей после стоматологического лечения под общей анестезией. Только для детей от 1 года до 12 лет включительно и весом от 5 до 40 кг.</p>
+
+    <div class="disclaimer">
+      <p><b>Это справочная информация, а не индивидуальная рекомендация врача.</b></p>
+      <p>Калькулятор не заменяет инструкцию к лекарственному препарату и назначение лечащего врача. Перед применением проверьте препарат, его концентрацию, противопоказания и возрастные ограничения. Не превышайте суточные дозы. При сомнениях или сохранении боли свяжитесь с врачом.</p>
+    </div>
+
+    <label for="age">Возраст ребенка, лет</label>
+    <input id="age" type="number" min="1" max="12" step="1" inputmode="numeric" placeholder="Например, 4">
+
+    <label for="weight">Вес ребенка, кг</label>
+    <input id="weight" type="number" min="0" max="40" step="0.1" inputmode="decimal" placeholder="Например, 15,5">
+
+    <label for="drug">Препарат</label>
+    <select id="drug">
+      <option value="paracetamol">Парацетамол</option>
+      <option value="ibuprofen">Ибупрофен</option>
+    </select>
+
+    <label for="conc">Концентрация суспензии</label>
+    <select id="conc"></select>
+
+    <div id="customWrap" class="hidden">
+      <label for="customConc">Если выбрана «Другая»: сколько мг в 5 мл?</label>
+      <input id="customConc" type="number" min="1" step="0.1" inputmode="decimal" placeholder="Например, 120">
+    </div>
+
+    <button id="calcBtn" class="calc" type="button">Рассчитать</button>
+
+    <div id="result"></div>
+
+    <p class="foot">Округляйте объем до деления мерного шприца, но не превышайте рассчитанную дозу. Записывайте время приема. Если боль не контролируется рекомендованными дозами более 48 часов, свяжитесь с врачом.</p>
+  </div>
+</main>
+
+<script>
+const DRUGS = {
+  paracetamol: {
+    name: "Парацетамол",
+    mgPerKg: 12.5,
+    interval: "каждые 4–6 часов",
+    maxDosesPerDay: 4,
+    maxDailyMgPerKg: 60,
+    concentrations: [
+      { label: "120 мг/5 мл", mgPer5: 120 },
+      { label: "250 мг/5 мл", mgPer5: 250 },
+      { label: "Другая", mgPer5: null }
+    ]
+  },
+  ibuprofen: {
+    name: "Ибупрофен",
+    mgPerKg: 10,
+    interval: "каждые 6–8 часов",
+    maxDosesPerDay: 3,
+    maxDailyMgPerKg: 30,
+    concentrations: [
+      { label: "100 мг/5 мл", mgPer5: 100 },
+      { label: "200 мг/5 мл", mgPer5: 200 },
+      { label: "Другая", mgPer5: null }
+    ]
+  }
+};
+
+const drugEl = document.getElementById("drug");
+const concEl = document.getElementById("conc");
+const customWrap = document.getElementById("customWrap");
+const customConcEl = document.getElementById("customConc");
+const resultEl = document.getElementById("result");
+
+function fillConcentrations() {
+  const drug = DRUGS[drugEl.value];
+  concEl.innerHTML = "";
+  drug.concentrations.forEach((c, i) => {
+    const opt = document.createElement("option");
+    opt.value = String(i);
+    opt.textContent = c.label;
+    concEl.appendChild(opt);
+  });
+  toggleCustom();
+}
+
+function toggleCustom() {
+  const drug = DRUGS[drugEl.value];
+  const idx = Number(concEl.value);
+  const isCustom = drug.concentrations[idx]?.mgPer5 === null;
+  customWrap.classList.toggle("hidden", !isCustom);
+}
+
+function fmt(n, digits = 1) {
+  return Number(n).toFixed(digits).replace(".", ",");
+}
+
+function fmtTrim(n, digits = 1) {
+  return Number(n).toFixed(digits).replace(".", ",").replace(/,0$/, "");
+}
+
+function calculate() {
+  const ageRaw = document.getElementById("age").value;
+  const age = Number(ageRaw);
+  const weight = Number(document.getElementById("weight").value);
+  const drugKey = drugEl.value;
+  const drug = DRUGS[drugKey];
+  const concIndex = Number(concEl.value);
+  const conc = drug.concentrations[concIndex];
+
+  resultEl.innerHTML = "";
+
+  if (!ageRaw || !Number.isFinite(age) || !Number.isInteger(age)) {
+    resultEl.innerHTML = `<div class="result-box"><p class="danger">Укажите возраст целым числом лет (например, 4).</p></div>`;
+    return;
+  }
+
+  if (age < 1) {
+    resultEl.innerHTML = `<div class="result-box"><p class="danger">Калькулятор не применяется для детей младше 1 года. Дозу должен определить врач.</p></div>`;
+    return;
+  }
+
+  if (age > 12) {
+    resultEl.innerHTML = `<div class="result-box"><p class="danger">Калькулятор не применяется для детей старше 12 лет. Дозу должен определить врач.</p></div>`;
+    return;
+  }
+
+  if (!weight || weight < 5) {
+    resultEl.innerHTML = `<div class="result-box"><p class="danger">Укажите вес не менее 5 кг. Для детей с весом менее 5 кг расчет по этой памятке не проводится — нужен индивидуальный расчет врача.</p></div>`;
+    return;
+  }
+
+  if (weight > 40) {
+    resultEl.innerHTML = `<div class="result-box"><p class="danger">Укажите вес не более 40 кг. Для детей с весом более 40 кг расчет по этой памятке не проводится — нужен индивидуальный расчет врача.</p></div>`;
+    return;
+  }
+
+  let mgPer5 = conc.mgPer5;
+  if (mgPer5 === null) {
+    mgPer5 = Number(customConcEl.value);
+    if (!mgPer5 || mgPer5 <= 0) {
+      resultEl.innerHTML = `<div class="result-box"><p class="danger">Укажите концентрацию: сколько мг препарата содержится в 5 мл суспензии.</p></div>`;
+      return;
+    }
+  }
+
+  const mgPerMl = mgPer5 / 5;
+  const doseMg = weight * drug.mgPerKg;
+  const doseMl = doseMg / mgPerMl;
+  const maxDailyMg = weight * drug.maxDailyMgPerKg;
+  const maxDailyMl = maxDailyMg / mgPerMl;
+
+  let warnings = "";
+  if (drugKey === "ibuprofen") {
+    warnings += `<p class="warn">Не превышать 30 мг/кг в сутки и не более 3 приемов в сутки. Ибупрофен давать во время или сразу после еды. Не применять при аллергии на НПВС, язвенной болезни, выраженной дегидратации, нарушениях свертываемости, тяжелой почечной/печеночной недостаточности.</p>`;
+  }
+  if (drugKey === "paracetamol") {
+    warnings += `<p class="warn">Не превышать 60 мг/кг в сутки и не более 4 приемов в сутки. Проверьте, чтобы ребенок не получал парацетамол из других препаратов.</p>`;
+  }
+
+  resultEl.innerHTML = `
+    <div class="result-box">
+      <p class="muted">${drug.name}, разовая доза</p>
+      <div class="big">${fmt(doseMl)} мл</div>
+      <div class="row"><span>Разовая доза в мг</span><b>${fmtTrim(doseMg, 1)} мг</b></div>
+      <div class="row"><span>Интервал</span><b>${drug.interval}</b></div>
+      <div class="row"><span>Максимум приемов в сутки</span><b>${drug.maxDosesPerDay}</b></div>
+      <div class="row"><span>Суточный лимит</span><b>${fmtTrim(maxDailyMg, 1)} мг ≈ ${fmt(maxDailyMl)} мл</b></div>
+      <div class="row"><span>Концентрация</span><b>${fmt(mgPer5, 0)} мг/5 мл = ${fmt(mgPerMl, 0)} мг/мл</b></div>
+      ${warnings}
+      <p class="muted">Запишите время и дозу. Не давайте два жаропонижающих одновременно без указания врача.</p>
+    </div>
+  `;
+}
+
+drugEl.addEventListener("change", fillConcentrations);
+concEl.addEventListener("change", toggleCustom);
+document.getElementById("calcBtn").addEventListener("click", calculate);
+
+fillConcentrations();
+</script>
+</body>
+</html>
